@@ -357,7 +357,7 @@ function vape:CreateNotification(title, text, duration, type)
 		local notification = Instance.new('ImageLabel')
 		notification.BackgroundTransparency = 1
 		notification.Position = UDim2.new(1, 0, 1, -(29 + (78 * index)))
-		notification.Image = getvapeasset('newvape/assets/new/notification.png')
+		notification.Image = getvapeasset('newvape/assets/new/notificationwhite.png')
 		notification.ScaleType = Enum.ScaleType.Slice
 		notification.SliceCenter = Rect.new(7, 7, 9, 9)
 		notification.ZIndex = 5
@@ -385,7 +385,7 @@ function vape:CreateNotification(title, text, duration, type)
 		label.RichText = true
 		label.Size = UDim2.new(1, -56, 0, 20)
 		label.Text = "<stroke joins='round' thickness='0.3' transparency='0.5'>"..title..'</stroke>'
-		label.TextColor3 = type == 'alert' and Color3.fromRGB(250, 50, 56) or Color3.new(1, 1, 1)
+		label.TextColor3 = type == 'alert' and Color3.fromRGB(250, 50, 56) or Color3.new(0.2, 0.2, 0.2)
 		label.TextSize = 14
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.TextYAlignment = Enum.TextYAlignment.Top
@@ -404,14 +404,14 @@ function vape:CreateNotification(title, text, duration, type)
 		textlabel.Position = UDim2.fromOffset(-1, -1)
 		textlabel.RichText = true
 		textlabel.Text = text
-		textlabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+		textlabel.TextColor3 = Color3.new(0.2, 0.2, 0.2)
 		textlabel.TextTransparency = 0
 		textlabel.Parent = textshadow
 		local progress = Instance.new('Frame')
 		progress.BackgroundColor3 =
 			type == 'alert' and Color3.fromRGB(250, 50, 56)
 			or type == 'warning' and Color3.fromRGB(236, 129, 44)
-			or Color3.new(1, 1, 1)
+			or Color3.new(0.2, 0.2, 0.2)
 		progress.BorderSizePixel = 0
 		progress.Position = UDim2.new(0, 3, 1, -4)
 		progress.Size = UDim2.new(1, -13, 0, 1)

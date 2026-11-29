@@ -64,7 +64,7 @@ AutoBreakout = vape.Categories.Blatant:CreateModule({
 			until not AutoBreakout.Enabled
 		end
 	end,
-	Tooltip = 'Automatically uses handcuffs on nearby entities'
+	Tooltip = 'Automatically breakout nearby arrested entities.'
 })
 Range = AutoBreakout:CreateSlider({
 	Name = 'Range',
