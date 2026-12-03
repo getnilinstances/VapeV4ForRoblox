@@ -42,11 +42,11 @@ end
 
 if not shared.VapeDeveloper then
 	local success, subbed = pcall(function()
-		return game:GetService('HttpService'):JSONDecode(game:HttpGet('https://gitlab.com/api/v4/projects/89837079/repository/commits'))
+		return game:GetService('HttpService'):JSONDecode(game:HttpGet('https://gitlab.com/api/v4/projects/89837079/repository/commits?per_page=1'))
 	end)
 
 	local assetVer = '1'
-	local commit = success and subbed[0].id or 'main'
+	local commit = success and subbed[1].id or 'main'
 
 	if commit == 'main' or (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
 		wipeFolder('newvape')
