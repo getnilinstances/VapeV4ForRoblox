@@ -9,8 +9,8 @@ stages:
 setup-job:
   stage: setup
   script:
-    - git clone https://gitlab-ci-token:${ACTIONS_GITLAB_TOKEN}@gitlab.example.com/7GrandDad/VapeCompiled
-    - git clone https://gitlab.com/7GrandDad/VapeBundler
+    - git clone https://gitlab-ci-token:${ACTIONS_GITLAB_TOKEN}@gitlab.com/7GrandDad/VapeCompiled --depth 1
+    - git clone https://gitlab.com/7GrandDad/VapeBundler -- depth 1
     - mv ./.github/workflows/workflowConfig.json ./VapeBundler/config.json
 
 install-job:
