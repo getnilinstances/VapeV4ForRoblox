@@ -6,7 +6,7 @@ stages:
 build-job:
   stage: build
   script:
-    - git clone --depth 1 https://gitlab-ci-token:${ACTIONS_GITLAB_TOKEN}@gitlab.com/7GrandDad/VapeCompiled
+    - git clone --depth 1 https://oauth2:${ACTIONS_GITLAB_TOKEN}@gitlab.com/7GrandDad/VapeCompiled
     - git clone --depth 1 https://gitlab.com/7GrandDad/VapeBundler
     - mv ./.github/workflows/workflowConfig.json ./VapeBundler/config.json
     - cd ./VapeBundler
