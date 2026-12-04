@@ -21,7 +21,6 @@ local cloneref = cloneref or function(obj)
 end
 local playersService = cloneref(game:GetService('Players'))
 
---lol
 local function downloadFile(path, func)
 	if not isfile(path) then
 		local suc, res = pcall(function()
