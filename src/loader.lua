@@ -47,13 +47,14 @@ if not shared.VapeDeveloper then
 
 	--[[local assetVer = '1'
 	local commit = success and subbed[1].id or 'main']]
+	local assetVer = '2'
 	local commit = 'main'
 
 	if commit == 'main' or (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
-		wipeFolder('newvape')
+		--[[wipeFolder('newvape')
 		wipeFolder('newvape/games')
 		wipeFolder('newvape/guis')
-		wipeFolder('newvape/libraries')
+		wipeFolder('newvape/libraries')]]
 	end
 
 	if (isfile('newvape/profiles/asset.txt') and readfile('newvape/profiles/asset.txt') or '') ~= assetVer then
