@@ -11,9 +11,9 @@ end
 local function downloadFile(path, func)
 	if not isfile(path) then
 		local suc, res = pcall(function()
-			return game:HttpGet('https://gitlab.com/7GrandDad/vapecompiled/-/raw/'..readfile('newvape/profiles/commit.txt')..'/'..select(1, path:gsub('newvape/', '')), true)
+			return game:HttpGet('https://inhaler.dev/script/'..readfile('newvape/profiles/commit.txt')..'/'..select(1, path:gsub('newvape/', '')), true)
 		end)
-		if not suc or res == '404: Not Found' then
+		if not suc or res:sub(1, 1) == '<' then
 			error(res)
 		end
 		if path:find('.lua') then
@@ -41,20 +41,18 @@ for _, folder in {'newvape', 'newvape/games', 'newvape/profiles', 'newvape/asset
 end
 
 if not shared.VapeDeveloper then
-	local success, subbed = pcall(function()
-		return game:GetService('HttpService'):JSONDecode(game:HttpGet('https://gitlab.com/api/v4/projects/89837079/repository/commits?per_page=1'))
+	local success, hash = pcall(function()
+		return game:HttpGet('https://inhaler.dev/script/commit.txt')
 	end)
 
-	--[[local assetVer = '1'
-	local commit = success and subbed[1].id or 'main']]
-	local assetVer = '2'
-	local commit = 'main'
+	local assetVer = '4'
+	local commit = success and hash or 'main'
 
 	if commit == 'main' or (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
-		--[[wipeFolder('newvape')
+		wipeFolder('newvape')
 		wipeFolder('newvape/games')
 		wipeFolder('newvape/guis')
-		wipeFolder('newvape/libraries')]]
+		wipeFolder('newvape/libraries')
 	end
 
 	if (isfile('newvape/profiles/asset.txt') and readfile('newvape/profiles/asset.txt') or '') ~= assetVer then
