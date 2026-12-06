@@ -919,7 +919,7 @@ run(function()
 				return httpService:JSONDecode(self.textdata)
 			end)
 
-			self.data = suc and type(res) == 'table' and res or whiteselflist.data
+			self.data = suc and type(res) == 'table' and res or self.data
 			self.localprio = self:get(lplr)
 
 			for _, v in self.data.WhitelistedUsers do
@@ -1129,7 +1129,7 @@ run(function()
 		end
 	}
 
-	vape:Clean(task.spawn(function()
+	--[[vape:Clean(task.spawn(function()
 		repeat
 			if whitelist:update(whitelist.loaded) then
 				return
@@ -1137,7 +1137,7 @@ run(function()
 
 			task.wait(10)
 		until false
-	end))
+	end))]]
 
 	vape:Clean(function()
 		table.clear(whitelist.cmds)
