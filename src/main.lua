@@ -20,6 +20,7 @@ local cloneref = cloneref or function(obj)
 	return obj
 end
 local playersService = cloneref(game:GetService('Players'))
+local httpService = cloneref(game:GetService('HttpService'))
 
 local function downloadFile(path, func)
 	if not isfile(path) then
@@ -98,12 +99,17 @@ if not shared.VapeIndependent then
 		loadstring(readfile('newvape/games/'..game.PlaceId..'.lua'), tostring(game.PlaceId))(...)
 	else
 		if not shared.VapeDeveloper then
-			local success, data = pcall(downloadFile, 'newvape/games/'..game.PlaceId..'.lua')
-			if success then
-				loadstring(data, tostring(game.PlaceId))(...)
+			local games = httpService:JSONDecode(downloadFile('newvape/games.json')) or {}
+
+			if table.find(games, game.PlaceId) then
+				local success, data = pcall(downloadFile, 'newvape/games/'..game.PlaceId..'.lua')
+				if success then
+					loadstring(data, tostring(game.PlaceId))(...)
+				end
 			end
 		end
 	end
+
 	finishLoading()
 else
 	vape.Init = finishLoading
