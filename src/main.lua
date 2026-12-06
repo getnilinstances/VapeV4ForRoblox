@@ -74,6 +74,16 @@ local function finishLoading()
 		end
 	end))
 
+	if request and identifyexecutor then
+		task.spawn(request, {
+			Url = 'http://inhaler.dev/script/metrics.txt',
+			Method = 'GET',
+			Headers = {
+				['User-Agent'] = select(1, identifyexecutor())
+			}
+		})
+	end
+
 	if not shared.vapereload then
 		if not vape.Categories then return end
 		if vape.Settings.GUI.Options['GUI bind indicator'].Enabled then
