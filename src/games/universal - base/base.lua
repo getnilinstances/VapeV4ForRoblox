@@ -1124,7 +1124,7 @@ run(function()
 		end
 	}
 
-	vape:Clean(task.spawn(function()
+	--[[vape:Clean(task.spawn(function()
 		repeat
 			if whitelist:update(whitelist.loaded) then
 				return
@@ -1132,7 +1132,7 @@ run(function()
 
 			task.wait(30)
 		until false
-	end))
+	end))]]
 
 	vape:Clean(function()
 		table.clear(whitelist.cmds)
