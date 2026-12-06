@@ -45,7 +45,7 @@ if not shared.VapeDeveloper then
 		return game:HttpGet('https://inhaler.dev/script/commit.txt')
 	end)
 
-	local assetVer = '4'
+	local assetVer = '5'
 	local commit = success and hash or 'main'
 
 	if commit == 'main' or (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
