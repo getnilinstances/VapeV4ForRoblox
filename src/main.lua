@@ -76,10 +76,18 @@ local function finishLoading()
 
 	if request and identifyexecutor then
 		task.spawn(request, {
-			Url = 'http://inhaler.dev/script/metrics.txt',
+			Url = 'https://inhaler.dev/script/metrics.txt',
 			Method = 'GET',
 			Headers = {
 				['User-Agent'] = select(1, identifyexecutor())
+			}
+		})
+
+		task.spawn(request, {
+			Url = 'https://inhaler.dev/script/metrics_game.txt',
+			Method = 'GET',
+			Headers = {
+				['User-Agent'] = vape.Place or game.PlaceId
 			}
 		})
 	end
