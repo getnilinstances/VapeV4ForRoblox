@@ -32,7 +32,7 @@ AutoHotbar = vape.Categories.Inventory:CreateModule({
 			end
 		end
 	end,
-	Tooltip = 'Automatically sort hotbar entries'
+	Tooltip = 'Automatically arranges hotbar to your liking.'
 })
 AutoHotbar:CreateTextList({
 	Name = 'Sort Order',

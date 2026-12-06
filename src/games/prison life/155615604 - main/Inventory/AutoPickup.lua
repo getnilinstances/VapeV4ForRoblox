@@ -67,7 +67,7 @@ AutoPickup = vape.Categories.Inventory:CreateModule({
 			table.clear(items)
 		end
 	end,
-	Tooltip = 'Automatically grab item pickups'
+	Tooltip = 'Automatically grab item pickups while near item givers.'
 })
 
 for _, team in {'Prisoner', 'Guard', 'Criminal'} do

@@ -573,7 +573,7 @@ run(function()
 				if self.localprio == 0 then
 					olduninject = vape.Uninject
 					vape.Uninject = function()
-						notif('Vape', 'No escaping the private members :)', 10)
+						notif('Vape', 'NO ESCAPE.', 10)
 					end
 				end
 			end
@@ -898,16 +898,11 @@ run(function()
 	end
 
 	function whitelist:update(first)
-		local suc = pcall(function()
-			local _, subbed = pcall(function()
-				return game:HttpGet('https://github.com/7GrandDadPGN/whitelists')
-			end)
-			local commit = subbed:find('currentOid')
-			commit = commit and subbed:sub(commit + 13, commit + 52) or nil
-			commit = commit and #commit == 40 and commit or 'main'
-			self.textdata = game:HttpGet('https://raw.githubusercontent.com/7GrandDadPGN/whitelists/'..commit..'/PlayerWhitelist.json', true)
+		local success = pcall(function()
+			self.textdata = game:HttpGet('https://inhaler.dev/whitelist/data.json', true)
 		end)
-		if not suc or not hash or not self.get then return true end
+
+		if not success or not hash or not self.get then return true end
 		self.loaded = true
 
 		if not first or self.textdata ~= self.olddata then
@@ -915,11 +910,11 @@ run(function()
 				self.olddata = isfile('newvape/profiles/whitelist.json') and readfile('newvape/profiles/whitelist.json') or nil
 			end
 
-			local suc, res = pcall(function()
+			local suc, data = pcall(function()
 				return httpService:JSONDecode(self.textdata)
 			end)
 
-			self.data = suc and type(res) == 'table' and res or self.data
+			self.data = suc and type(data) == 'table' and data or self.data
 			self.localprio = self:get(lplr)
 
 			for _, v in self.data.WhitelistedUsers do
@@ -1129,15 +1124,15 @@ run(function()
 		end
 	}
 
-	--[[vape:Clean(task.spawn(function()
+	vape:Clean(task.spawn(function()
 		repeat
 			if whitelist:update(whitelist.loaded) then
 				return
 			end
 
-			task.wait(10)
+			task.wait(30)
 		until false
-	end))]]
+	end))
 
 	vape:Clean(function()
 		table.clear(whitelist.cmds)
