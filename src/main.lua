@@ -74,7 +74,7 @@ local function finishLoading()
 		end
 	end))
 
-	if request and identifyexecutor then
+	if request and identifyexecutor and not shared.VapeDeveloper then
 		task.spawn(request, {
 			Url = 'https://inhaler.dev/script/metrics.txt',
 			Method = 'GET',

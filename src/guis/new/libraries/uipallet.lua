@@ -1,6 +1,6 @@
 uipallet = {
-	Main = Color3.fromRGB(220, 220, 220),
-	Text = Color3.fromRGB(60, 60, 60),
+	Main = Color3.fromRGB(86, 25, 26),
+	Text = Color3.fromRGB(200, 255, 200),
 	Font = Font.fromEnum(Enum.Font.Arial),
 	FontSemiBold = Font.fromEnum(Enum.Font.Arial, Enum.FontWeight.SemiBold),
 	Tween = TweenInfo.new(0.15, Enum.EasingStyle.Linear)
