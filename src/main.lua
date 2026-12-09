@@ -38,7 +38,6 @@ local function downloadFile(path, func)
 	return (func or readfile)(path)
 end
 
---shoot me x2
 local function finishLoading()
 	vape.Init = nil
 	vape:Load()
