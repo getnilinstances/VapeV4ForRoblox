@@ -22,7 +22,6 @@ end
 local playersService = cloneref(game:GetService('Players'))
 local httpService = cloneref(game:GetService('HttpService'))
 
---test
 local function downloadFile(path, func)
 	if not isfile(path) then
 		local suc, res = pcall(function()
