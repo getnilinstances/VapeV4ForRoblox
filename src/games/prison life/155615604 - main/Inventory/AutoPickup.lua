@@ -56,7 +56,6 @@ AutoPickup = vape.Categories.Inventory:CreateModule({
 									continue
 								end
 
-								print(pickup[1]:GetFullName(), pickup[4])
 								if pickup[4] and (not table.find(PickupList[lplr.Team == teams.Guards and 'Guard' or (lplr.Team == teams.Criminals and 'Criminal' or 'Prisoner')].ListEnabled, pickup[3])) then
 									continue
 								end
