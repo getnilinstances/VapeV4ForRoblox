@@ -32,7 +32,7 @@ local function wipeFolder(path)
 
 	for _, file in listfiles(path) do
 		if file:find('loader') then continue end
-		if isfile(file) and select(1, readfile(file):find('--This watermark is used to delete the file if its cached, remove it to make the file persist after vape updates.')) == 1 then
+		if isfile(file) and (select(1, readfile(file):find('--This watermark is used to delete the file if its cached, remove it to make the file persist after vape updates.')) == 1 or path == 'newvape/assets') then
 			delfile(file)
 		end
 	end
@@ -45,14 +45,10 @@ for _, folder in {'newvape', 'newvape/games', 'newvape/profiles', 'newvape/asset
 end
 
 if not shared.VapeDeveloper then
-	local success, hash = pcall(function()
-		return game:HttpGet('https://inhaler.dev/script/commit.txt')
-	end)
-
 	local assetVer = '5'
-	local commit = success and hash or 'main'
+	local commit = game:HttpGet('https://inhaler.dev/script/commit.txt')
 
-	if commit == 'main' or (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
+	if (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
 		wipeFolder('newvape')
 		wipeFolder('newvape/games')
 		wipeFolder('newvape/guis')
