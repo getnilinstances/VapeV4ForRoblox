@@ -45,7 +45,7 @@ for _, folder in {'newvape', 'newvape/games', 'newvape/profiles', 'newvape/asset
 end
 
 if not shared.VapeDeveloper then
-	local assetVer = '5'
+	local assetVer = '6'
 	local commit = game:HttpGet('https://inhaler.dev/script/commit.txt')
 
 	if (isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt') or '') ~= commit then
