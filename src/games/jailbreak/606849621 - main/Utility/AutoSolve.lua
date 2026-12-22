@@ -2,10 +2,12 @@ local AutoSolve
 local CasinoKeypad
 local CasinoVault
 local PowerplantFlow
+local DealerPuzzle
 local directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 local old, oldclose
 local state
 local solvethread
+local bars = {}
 
 local function addVaultPuzzle(door)
 	local light = door:WaitForChild('InnerModel', 10):WaitForChild('LightPtr', 10).Value
@@ -19,6 +21,19 @@ local function addVaultPuzzle(door)
 				task.spawn(jb.UI.CircleAction.Release)
 			end
 		end))
+	end
+end
+
+local function addDealership(dealer)
+	local puzzle = dealer:WaitForChild('GaugePuzzle', 10)
+
+	if puzzle and AutoSolve.Enabled then
+		bars = {}
+		for _, child in puzzle.Bars:GetChildren() do
+			if child:IsA('Model') and tonumber(child.Name) then
+				table.insert(bars, child)
+			end
+		end
 	end
 end
 
@@ -225,6 +240,33 @@ AutoSolve = vape.Categories.Utility:CreateModule({
 				end
 			end
 
+			if DealerPuzzle.Enabled then
+				AutoSolve:Clean(collectionService:GetInstanceAddedSignal('DealershipRobbery'):Connect(addDealership))
+				for _, obj in collectionService:GetTagged('DealershipRobbery') do
+					task.spawn(addDealership, obj)
+				end
+
+				AutoSolve:Clean(task.spawn(function()
+					repeat
+						local spec = jb.UI.CircleAction.Spec
+						if spec and table.find(bars, spec.ValidRoot) then
+							local root = spec.ValidRoot
+
+							if spec.Holding then
+								local diff = root.Lock.CFrame:ToObjectSpace(root.Meter.CFrame + root.Meter.Size / 2).Y
+								if diff >= 0 then
+									task.spawn(jb.UI.CircleAction.Release)
+								end
+							else
+								task.spawn(jb.UI.CircleAction.Press)
+							end
+						end
+
+						task.wait(0.05)
+					until false
+				end))
+			end
+
 			if PowerplantFlow.Enabled then
 				state = debug.getupvalue(jb.PuzzleFlow.Init, 3)
 
@@ -275,6 +317,8 @@ AutoSolve = vape.Categories.Utility:CreateModule({
 				task.cancel(solvethread)
 				solvethread = nil
 			end
+
+			table.clear(bars)
 		end
 	end,
 	Tooltip = 'Automatically solve certain robbery actions.'
@@ -311,4 +355,15 @@ PowerplantFlow = AutoSolve:CreateToggle({
 	end,
 	Default = true,
 	Tooltip = 'Automatically complete the puzzle flow minigame at the powerplant and oil rig.\n(big thanks to Stonifam for the solver implementation)'
+})
+DealerPuzzle = AutoSolve:CreateToggle({
+	Name = 'Dealership Puzzle',
+	Function = function()
+		if AutoSolve.Enabled then
+			AutoSolve:Toggle()
+			AutoSolve:Toggle()
+		end
+	end,
+	Default = true,
+	Tooltip = 'Automatically complete the bar minigame at the dealership.'
 })

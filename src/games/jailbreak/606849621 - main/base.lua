@@ -118,7 +118,7 @@ local function isIllegal(entity, teamCheck)
 
 	if entity.Player and entity.Player.Team == teams.Prisoner then
 		for tool in InvTracker.Inventories[entity.Player] do
-			if tool ~= 'Donut' then
+			if tool ~= 'Donut' and tool ~= 'Megaphone' then
 				return true
 			end
 		end
