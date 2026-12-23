@@ -52,7 +52,7 @@ local function addDealership(dealer)
 end
 
 local function addMuseum(museum)
-	if museum.Name == 'Museum' then
+	if museum and museum.Name == 'Museum' then
 		spinners = museum.Puzzle1.Spinners:GetChildren()
 		pieces = museum.Puzzle2.Pieces:GetChildren()
 	end

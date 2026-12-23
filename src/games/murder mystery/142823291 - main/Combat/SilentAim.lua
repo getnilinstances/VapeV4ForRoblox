@@ -96,7 +96,7 @@ local function Hook(...)
 			ProjectileRaycast.CollisionGroup = targetPart.CollisionGroup
 			ProjectileRaycast.FilterDescendantsInstances = {entity.Character, gameCamera}
 			local oldray = ...
-			local newray = Ray.new(oldray.Origin, CFrame.lookAt(oldray.Origin, predictTime(targetPart.Position, targetPart.AssemblyLinearVelocity, workspace.Gravity, entity.HipHeight, ProjectileRaycast, 0.1)).LookVector * oldray.Direction.Magnitude)
+			local newray = Ray.new(oldray.Origin, CFrame.lookAt(oldray.Origin, predictTime(targetPart.Position, targetPart.AssemblyLinearVelocity, workspace.Gravity, entity.HipHeight, ProjectileRaycast, PredictionTime.Value)).LookVector * oldray.Direction.Magnitude)
 
 			debug.setstack(2, 2, newray)
 			return old(newray)
