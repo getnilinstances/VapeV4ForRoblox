@@ -3,11 +3,25 @@ local CasinoKeypad
 local CasinoVault
 local PowerplantFlow
 local DealerPuzzle
+local MuseumPuzzle
 local directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 local old, oldclose
 local state
 local solvethread
 local bars = {}
+local spinners = {}
+local pieces = {}
+local piecePattern = {
+	['2'] = Vector3.new(0, -38, 0),
+	['3'] = Vector3.new(0, -38, 0),
+	['10'] = Vector3.new(0, -38, 180),
+	['11'] = Vector3.new(0, -38, 180),
+	['12'] = Vector3.new(0, -38, 0),
+	['13'] = Vector3.new(0, -38, 90),
+	['14'] = Vector3.new(0, -38, 0),
+	['19'] = Vector3.new(0, -38, 180),
+	['20'] = Vector3.new(0, -38, -89.999)
+}
 
 local function addVaultPuzzle(door)
 	local light = door:WaitForChild('InnerModel', 10):WaitForChild('LightPtr', 10).Value
@@ -34,6 +48,13 @@ local function addDealership(dealer)
 				table.insert(bars, child)
 			end
 		end
+	end
+end
+
+local function addMuseum(museum)
+	if museum.Name == 'Museum' then
+		spinners = museum.Puzzle1.Spinners:GetChildren()
+		pieces = museum.Puzzle2.Pieces:GetChildren()
 	end
 end
 
@@ -217,6 +238,19 @@ local function doPuzzleFlow(solved, grid, state)
 	end)
 end
 
+local function awaitChange(obj)
+	local bind = Instance.new('BindableEvent')
+	local connection = obj:GetPropertyChangedSignal('Orientation'):Once(function()
+		bind:Fire()
+	end)
+
+	task.delay(0.5, bind.Fire, bind)
+	bind.Event:Wait()
+	connection:Disconnect()
+	bind:Destroy()
+	return 0
+end
+
 AutoSolve = vape.Categories.Utility:CreateModule({
 	Name = 'AutoSolve',
 	Function = function(callback)
@@ -263,6 +297,37 @@ AutoSolve = vape.Categories.Utility:CreateModule({
 						end
 
 						task.wait(0.05)
+					until false
+				end))
+			end
+
+			if MuseumPuzzle.Enabled then
+				AutoSolve:Clean(workspace.ChildAdded:Connect(addMuseum))
+				task.spawn(addMuseum, workspace:FindFirstChild('Museum'))
+
+				AutoSolve:Clean(task.spawn(function()
+					repeat
+						local waitDelay = 0.1
+						if entitylib.isAlive then
+							local localPos = entitylib.character.RootPart.Position
+							for _, spinner in spinners do
+								if (spinner.Position - localPos).Magnitude < 16 and spinner.CFrame.UpVector.Y < 0.99 then
+									fireclickdetector(spinner:FindFirstChildWhichIsA('ClickDetector'))
+									waitDelay = awaitChange(spinner)
+									break
+								end
+							end
+
+							for _, piece in pieces do
+								if (piece.Position - localPos).Magnitude < 16 and piecePattern[piece.Name] and (piecePattern[piece.Name] - piece.Orientation).Magnitude > 1 then
+									fireclickdetector(piece:FindFirstChildWhichIsA('ClickDetector'))
+									waitDelay = awaitChange(piece)
+									break
+								end
+							end
+						end
+
+						task.wait(waitDelay)
 					until false
 				end))
 			end
@@ -319,6 +384,8 @@ AutoSolve = vape.Categories.Utility:CreateModule({
 			end
 
 			table.clear(bars)
+			table.clear(spinners)
+			table.clear(pieces)
 		end
 	end,
 	Tooltip = 'Automatically solve certain robbery actions.'
@@ -366,4 +433,15 @@ DealerPuzzle = AutoSolve:CreateToggle({
 	end,
 	Default = true,
 	Tooltip = 'Automatically complete the bar minigame at the dealership.'
+})
+MuseumPuzzle = AutoSolve:CreateToggle({
+	Name = 'Museum Puzzle',
+	Function = function()
+		if AutoSolve.Enabled then
+			AutoSolve:Toggle()
+			AutoSolve:Toggle()
+		end
+	end,
+	Default = true,
+	Tooltip = 'Automatically complete the rotate minigame at the museum.'
 })
