@@ -63,9 +63,9 @@ BulletTracers = vape.Legit:CreateModule({
 	Name = 'BulletTracers',
 	Function = function(callback)
 		if callback then
-			old = hookfunction(jb.BulletEmitter.Emit, function(...)
+			--[[old = hookfunction(jb.BulletEmitter.Emit, function(...)
 				return Add(...)
-			end)
+			end)]]
 
 			if DrawingToggle.Enabled then
 				BulletTracers:Clean(runService.RenderStepped:Connect(function()
