@@ -43,6 +43,7 @@ local arrestCooldown = 0
 local teamCooldown = 0
 local tempTargets = {}
 local gamepasses = {}
+local vtool
 
 local function checkPoint(pos, params)
 	for _, part in workspace:GetPartBoundsInRadius(pos, 0, params) do

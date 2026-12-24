@@ -4,11 +4,12 @@ local Spread
 local Automatic
 local EquipTime
 local VehicleWallbang
+local Headshot
 local FireRate
 local DoubleTap
 local Drop
 local Hitscan
-local oldequip, olddecrement, oldreload
+local oldhit, oldequip, olddecrement, oldreload
 local olddata = {}
 local lastShot = os.clock()
 local shootAndReload
@@ -134,6 +135,18 @@ GunModifications = vape.Categories.Blatant:CreateModule({
 				end)
 			end
 
+			if Headshot.Enabled then
+				oldhit = hookfunction(jb.GunController.BulletEmitterOnLocalHitPlayer, function(...)
+					local hum = select(2, ...)
+					local shotData = select(15, ...)
+					if playersService:GetPlayerFromCharacter(hum.Parent) == nil then
+						shotData.isHeadshot = true
+					end
+
+					return oldhit(...)
+				end)
+			end
+
 			if FireRate.Enabled then
 				olddecrement = hookfunction(jb.GunController.DecrementAmmo, function(...)
 					return FireRateHook(...)
@@ -164,6 +177,11 @@ GunModifications = vape.Categories.Blatant:CreateModule({
 			if oldBulletFire then
 				restorefunction(jb.BulletEmitter.Emit)
 				oldBulletFire = nil
+			end
+
+			if oldhit then
+				restorefunction(jb.BulletEmitter.BulletEmitterOnLocalHitPlayer)
+				oldhit = nil
 			end
 
 			if oldequip then
@@ -218,6 +236,16 @@ VehicleWallbang = GunModifications:CreateToggle({
 	Name = 'Vehicle Wallbang',
 	Function = ApplyMods,
 	Tooltip = 'Allow you to shoot through vehicles.'
+})
+Headshot = GunModifications:CreateToggle({
+	Name = 'Always Headshot',
+	Function = function()
+		if GunModifications.Enabled then
+			GunModifications:Toggle()
+			GunModifications:Toggle()
+		end
+	end,
+	Tooltip = 'Force headshot damage when hitting any body part with NPC\'s'
 })
 FireRate = GunModifications:CreateToggle({
 	Name = 'Fire Rate',

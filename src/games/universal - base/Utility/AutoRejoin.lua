@@ -21,3 +21,13 @@ Sort = AutoRejoin:CreateDropdown({
 	List = {'Descending', 'Ascending'},
 	Tooltip = 'Descending - Prefers full servers\nAscending - Prefers empty servers'
 })
+AutoRejoin:CreateButton({
+	Name = 'Rejoin Previous Server',
+	Function = function()
+		notif('AutoRejoin', shared.vapeserverhopprevious and 'Rejoining previous server...' or 'Cannot find previous server', 5)
+
+		if shared.vapeserverhopprevious then
+			teleportService:TeleportToPlaceInstance(game.PlaceId, shared.vapeserverhopprevious)
+		end
+	end
+})

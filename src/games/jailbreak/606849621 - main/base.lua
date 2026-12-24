@@ -66,6 +66,7 @@ local InvTracker = {Inventories = {}, Connections = {}}
 local oldBulletFire
 local aimTimer, shootTimer, aimVec = os.clock(), os.clock()
 local getInCallback
+local vtool
 
 local function getTableSize(dict)
 	local size = 0
