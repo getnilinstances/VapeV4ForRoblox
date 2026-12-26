@@ -319,11 +319,21 @@ run(function()
 		end
 	end
 
-	sg = {
+	sg = setmetatable({
+		Hand = require(lplr.PlayerScripts.Client.Combat.Hand),
 		Sprint = require(lplr.PlayerScripts.Client.Combat.Sprint),
 		Feedback = require(lplr.PlayerScripts.Client.Combat.Feedback),
-		CameraController = require(lplr.PlayerScripts.Client.Controllers.CameraController)
-	}
+		Playback = require(lplr.PlayerScripts.Client.Chest.Playback),
+		Reveal = require(replicatedStorage.Shared.Logic.Reveal)
+	}, {
+		__index = function(self, index)
+			local controller = lplr.PlayerScripts.Client.Controllers:FindFirstChild(index)
+			if controller then
+				rawset(self, index, require(controller))
+				return rawget(self, index)
+			end
+		end
+	})
 
 	vape:Clean(task.spawn(function()
 		repeat
