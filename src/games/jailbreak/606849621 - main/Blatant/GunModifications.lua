@@ -8,6 +8,7 @@ local Headshot
 local FireRate
 local DoubleTap
 local Drop
+local AutoSwitch
 local Hitscan
 local oldhit, oldequip, olddecrement, oldreload
 local olddata = {}
@@ -46,6 +47,18 @@ local function FireRateHook(...)
 			else
 				task.delay(0.25, doBypass)
 			end
+		elseif AutoSwitch.Enabled and self.IsReloading then
+			task.defer(function()
+				for _, item in InvTracker.Inventories[lplr] do
+					if item:GetAttribute('AmmoCurrent') and (item:GetAttribute('AmmoCurrentLocal') or 1) > 0 then
+						local found = jb.InventoryItemBinder:Get(item)
+						if found then
+							found:AttemptSelect()
+							break
+						end
+					end
+				end
+			end)
 		end
 	end
 
@@ -122,17 +135,15 @@ GunModifications = vape.Categories.Blatant:CreateModule({
 	Function = function(callback)
 		if callback then
 			if Hitscan.Enabled then
-				oldBulletFire = hookfunction(jb.BulletEmitter.Emit, function(...)
+				TracerHook:Add('GunModifications', function(...)
 					local self = ...
 					if self.Local then
 						local res = table.pack(oldBulletFire(...))
 						self.LastUpdate = tick() - self.LifeSpan
 						self:Update()
-						return unpack(res, 1, res.n)
+						return true
 					end
-
-					return oldBulletFire(...)
-				end)
+				end, 3)
 			end
 
 			if Headshot.Enabled then
@@ -147,7 +158,7 @@ GunModifications = vape.Categories.Blatant:CreateModule({
 				end)
 			end
 
-			if FireRate.Enabled then
+			if FireRate.Enabled or AutoSwitch.Enabled then
 				olddecrement = hookfunction(jb.GunController.DecrementAmmo, function(...)
 					return FireRateHook(...)
 				end)
@@ -174,13 +185,10 @@ GunModifications = vape.Categories.Blatant:CreateModule({
 				task.spawn(ModifyGun, equipped)
 			end
 		else
-			if oldBulletFire then
-				restorefunction(jb.BulletEmitter.Emit)
-				oldBulletFire = nil
-			end
+			TracerHook:Remove('GunModifications')
 
 			if oldhit then
-				restorefunction(jb.BulletEmitter.BulletEmitterOnLocalHitPlayer)
+				restorefunction(jb.GunController.BulletEmitterOnLocalHitPlayer)
 				oldhit = nil
 			end
 
@@ -273,6 +281,16 @@ Drop = GunModifications:CreateToggle({
 		end
 	end,
 	Tooltip = 'Automatically drop the weapon after running out of bullets, use AutoPickup with this.'
+})
+AutoSwitch = GunModifications:CreateToggle({
+	Name = 'Auto Switch',
+	Function = function(callback)
+		if GunModifications.Enabled then
+			GunModifications:Toggle()
+			GunModifications:Toggle()
+		end
+	end,
+	Tooltip = 'Automatically switch to another weapon after running out of bullets.'
 })
 Hitscan = GunModifications:CreateToggle({
 	Name = 'Hitscan Bullets',

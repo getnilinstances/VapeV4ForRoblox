@@ -5,67 +5,61 @@ local Lifetime
 local Fade
 local DrawingToggle
 local drawingobjs = {}
-local old
-
-local function Add(...)
-	local self, origin, dir, speed = ...
-	local velocity = dir * speed * self.LifeSpan
-
-	if not self.Local then
-		return old(...)
-	end
-
-	if vtool then
-		local tip = vtool:FindFirstChild('Tip', true)
-		if tip then
-			origin = tip.Position
-		end
-	end
-
-	if DrawingToggle.Enabled then
-		local obj = Drawing.new('Line')
-		obj.Thickness = 2
-		obj.Color = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
-		drawingobjs[obj] = {origin, origin + velocity, os.clock()}
-		task.delay(Lifetime.Value, function()
-			drawingobjs[obj] = nil
-			obj.Visible = false
-			obj:Remove()
-		end)
-	else
-		local obj = Instance.new('Part')
-		obj.Size = Vector3.new(0.1, 0.1, velocity.Magnitude)
-		obj.CFrame = CFrame.lookAt(origin + (velocity / 2), origin + velocity)
-		obj.CanCollide = false
-		obj.CanQuery = false
-		obj.Anchored = true
-		obj.Material = Enum.Material[Material.Value]
-		obj.Color = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
-		obj.Transparency = 1 - Color.Opacity
-		obj.Parent = workspace
-		if Fade.Enabled then
-			local tween = tweenService:Create(obj, TweenInfo.new(Lifetime.Value), {
-				Transparency = 1
-			})
-			tween.Completed:Connect(function()
-				tween:Destroy()
-			end)
-			tween:Play()
-		end
-
-		task.delay(Lifetime.Value, obj.Destroy, obj)
-	end
-
-	return old(...)
-end
 
 BulletTracers = vape.Legit:CreateModule({
 	Name = 'BulletTracers',
 	Function = function(callback)
 		if callback then
-			--[[old = hookfunction(jb.BulletEmitter.Emit, function(...)
-				return Add(...)
-			end)]]
+			TracerHook:Add('BulletTracers', function(...)
+				local self, origin, dir, speed = ...
+				local velocity = dir * speed * self.LifeSpan
+
+				if not (self.Local and self.IgnoreLocalPlayer) then
+					return
+				end
+
+				if vtool then
+					local tip = vtool:FindFirstChild('Tip', true)
+					if tip then
+						velocity = CFrame.lookAt(tip.Position, origin + velocity).LookVector * velocity.Magnitude
+						origin = tip.Position
+					end
+				end
+
+				if DrawingToggle.Enabled then
+					local obj = Drawing.new('Line')
+					obj.Thickness = 2
+					obj.Color = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+					drawingobjs[obj] = {origin, origin + velocity, os.clock()}
+					task.delay(Lifetime.Value, function()
+						drawingobjs[obj] = nil
+						obj.Visible = false
+						obj:Remove()
+					end)
+				else
+					local obj = Instance.new('Part')
+					obj.Size = Vector3.new(0.1, 0.1, velocity.Magnitude)
+					obj.CFrame = CFrame.lookAt(origin + (velocity / 2), origin + velocity)
+					obj.CanCollide = false
+					obj.CanQuery = false
+					obj.Anchored = true
+					obj.Material = Enum.Material[Material.Value]
+					obj.Color = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+					obj.Transparency = 1 - Color.Opacity
+					obj.Parent = workspace
+					if Fade.Enabled then
+						local tween = tweenService:Create(obj, TweenInfo.new(Lifetime.Value), {
+							Transparency = 1
+						})
+						tween.Completed:Connect(function()
+							tween:Destroy()
+						end)
+						tween:Play()
+					end
+
+					task.delay(Lifetime.Value, obj.Destroy, obj)
+				end
+			end, 2)
 
 			if DrawingToggle.Enabled then
 				BulletTracers:Clean(runService.RenderStepped:Connect(function()
@@ -86,10 +80,7 @@ BulletTracers = vape.Legit:CreateModule({
 				end))
 			end
 		else
-			if old then
-				restorefunction(jb.BulletEmitter.Emit)
-				old = nil
-			end
+			TracerHook:Remove('BulletTracers')
 		end
 	end,
 	Tooltip = 'Allow you to customize bullet tracers.'
