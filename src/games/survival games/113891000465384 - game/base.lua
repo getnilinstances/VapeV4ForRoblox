@@ -323,7 +323,10 @@ run(function()
 		Hand = require(lplr.PlayerScripts.Client.Combat.Hand),
 		Sprint = require(lplr.PlayerScripts.Client.Combat.Sprint),
 		Feedback = require(lplr.PlayerScripts.Client.Combat.Feedback),
+		Flight = require(lplr.PlayerScripts.Client.Combat.Flight),
 		Playback = require(lplr.PlayerScripts.Client.Chest.Playback),
+		Again = require(lplr.PlayerScripts.Client.Match.Again),
+		DeathScreen = require(lplr.PlayerScripts.Client.Match.DeathScreen),
 		Reveal = require(replicatedStorage.Shared.Logic.Reveal)
 	}, {
 		__index = function(self, index)
