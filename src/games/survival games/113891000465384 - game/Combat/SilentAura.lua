@@ -1,4 +1,7 @@
-local SilentAim
+local SilentAura
+local Targets
+local AutoSwing
+local pressed = false
 local old
 
 local function Hook(...)
@@ -8,8 +11,8 @@ local function Hook(...)
 		local entity = entitylib.EntityPosition({
 			Part = 'RootPart',
 			Range = ...,
-			Players = true,
-			NPCs = true,
+			Players = Targets.Players.Enabled,
+			NPCs = Targets.NPCs.Enabled,
 			Origin = res[1]
 		})
 
@@ -41,6 +44,10 @@ local function Hook(...)
 	return old(...)
 end
 
+local function DownHook(...)
+	return olddown(...)
+end
+
 SilentAura = vape.Categories.Combat:CreateModule({
 	Name = 'SilentAura',
 	Function = function(callback)
@@ -48,12 +55,76 @@ SilentAura = vape.Categories.Combat:CreateModule({
 			old = hookfunction(sg.CameraController.aim, function(...)
 				return Hook(...)
 			end)
+
+			if AutoSwing.Enabled then
+				repeat
+					local state = sg.Hand.state
+					if state.class == 'sword' or state.class == 'spear' or state.class == 'dagger' then
+						local origin = sg.CameraController.eye().Position
+						local profiled = sg.Strike.profile(state.item) or {reach = 14}
+						local entity = entitylib.EntityPosition({
+							Part = 'RootPart',
+							Range = profiled.reach + 4,
+							Players = Targets.Players.Enabled,
+							NPCs = Targets.NPCs.Enabled,
+							Origin = origin
+						})
+
+						if entity then
+							local found = false
+							for _, part in entity.Character:GetChildren() do
+								if part:IsA('BasePart') then
+									local pos = part:GetClosestPointOnSurface(origin)
+									local mag = (pos - origin).Magnitude
+
+									if mag < profiled.reach then
+										found = true
+										break
+									end
+								end
+							end
+
+							if not found then
+								entity = nil
+							end
+						end
+
+						if entity then
+							sg.CombatController.press(true)
+							pressed = true
+						elseif pressed then
+							pressed = false
+							sg.CombatController.press(false)
+						end
+					end
+
+					task.wait(0.05)
+				until not SilentAura.Enabled
+			end
 		else
 			if old then
 				restorefunction(sg.CameraController.aim)
 				old = nil
 			end
+
+			if olddown then
+				restorefunction(sg.Input.down)
+				olddown = nil
+			end
+
+			if pressed then
+				pressed = false
+				sg.CombatController.press(false)
+			end
 		end
 	end,
-	Tooltip = 'silly'
+	Tooltip = 'Silently adjust your aim towards nearby enemies.'
+})
+Targets = SilentAura:CreateTargets({
+	Players = true,
+	NPCs = true
+})
+AutoSwing = SilentAura:CreateToggle({
+	Name = 'Auto swing',
+	Default = true
 })

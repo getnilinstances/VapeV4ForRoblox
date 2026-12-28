@@ -16,6 +16,14 @@ local lplr = playersService.LocalPlayer
 local vape = shared.vape
 local sessioninfo = vape.Libraries.sessioninfo
 
-for _, v in {'AimAssist', 'Reach', 'SilentAim', 'TriggerBot'} do
+run(function()
+	local kills = sessioninfo:AddItem('Kills')
+	local deaths = sessioninfo:AddItem('Deaths')
+	local games = sessioninfo:AddItem('Games')
+	local wins = sessioninfo:AddItem('Wins')
+	local robux = sessioninfo:AddItem('Robux Donated')
+end)
+
+for _, v in {'AimAssist', 'Reach', 'SilentAim', 'TriggerBot', 'MurderMystery', 'AutoRejoin'} do
 	vape:Remove(v)
 end

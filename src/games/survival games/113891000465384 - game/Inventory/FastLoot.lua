@@ -1,7 +1,7 @@
 local FastLoot
 local old
 
-FastLoot = vape.Categories.Blatant:CreateModule({
+FastLoot = vape.Categories.Inventory:CreateModule({
 	Name = 'FastLoot',
 	Function = function(callback)
 		if callback then

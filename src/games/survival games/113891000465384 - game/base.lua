@@ -167,6 +167,83 @@ local function safeget(...)
 	return obj
 end
 
+local function getTableSize(tab)
+	local ind = 0
+	for _ in tab do ind += 1 end
+	return ind
+end
+
+local SpeedMethods
+local SpeedMethodList = {'Velocity'}
+SpeedMethods = {
+	Velocity = function(options, moveDirection)
+		local root = entitylib.character.RootPart
+		root.AssemblyLinearVelocity = (moveDirection * options.Value.Value) + Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+	end,
+	Impulse = function(options, moveDirection)
+		local root = entitylib.character.RootPart
+		local diff = ((moveDirection * options.Value.Value) - root.AssemblyLinearVelocity) * Vector3.new(1, 0, 1)
+		if diff.Magnitude > (moveDirection == Vector3.zero and 10 or 2) then
+			root:ApplyImpulse(diff * root.AssemblyMass)
+		end
+	end,
+	CFrame = function(options, moveDirection, dt)
+		local root = entitylib.character.RootPart
+		local dest = (moveDirection * math.max(options.Value.Value - entitylib.character.Humanoid.WalkSpeed, 0) * dt)
+		if options.WallCheck.Enabled then
+			options.rayCheck.FilterDescendantsInstances = {lplr.Character, gameCamera}
+			options.rayCheck.CollisionGroup = root.CollisionGroup
+			local ray = workspace:Raycast(root.Position, dest, options.rayCheck)
+			if ray then
+				dest = ((ray.Position + ray.Normal) - root.Position)
+			end
+		end
+		root.CFrame += dest
+	end,
+	TP = function(options, moveDirection)
+		if options.TPTiming < os.clock() then
+			options.TPTiming = os.clock() + options.TPFrequency.Value
+			SpeedMethods.CFrame(options, moveDirection, 1)
+		end
+	end,
+	WalkSpeed = function(options)
+		if not options.WalkSpeed then options.WalkSpeed = entitylib.character.Humanoid.WalkSpeed end
+		entitylib.character.Humanoid.WalkSpeed = options.Value.Value
+	end,
+	Pulse = function(options, moveDirection)
+		local root = entitylib.character.RootPart
+		local dt = math.max(options.Value.Value - entitylib.character.Humanoid.WalkSpeed, 0)
+		dt = dt * (1 - math.min((os.clock() % (options.PulseLength.Value + options.PulseDelay.Value)) / options.PulseLength.Value, 1))
+		root.AssemblyLinearVelocity = (moveDirection * (entitylib.character.Humanoid.WalkSpeed + dt)) + Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+	end
+}
+
+for name in SpeedMethods do
+	if not table.find(SpeedMethodList, name) then
+		table.insert(SpeedMethodList, name)
+	end
+end
+
+local frictionTable, oldfrict = {}, {}
+local function updateVelocity()
+	if getTableSize(frictionTable) > 0 then
+		if entitylib.isAlive then
+			for _, part in entitylib.character.Character:GetChildren() do
+				if part:IsA('BasePart') and part.Name ~= 'HumanoidRootPart' and not oldfrict[part] then
+					oldfrict[part] = part.CustomPhysicalProperties or 'none'
+					part.CustomPhysicalProperties = PhysicalProperties.new(0.0001, 0.2, 0.5, 1, 1)
+				end
+			end
+		end
+	else
+		for part, data in oldfrict do
+			part.CustomPhysicalProperties = data ~= 'none' and data or nil
+		end
+
+		table.clear(oldfrict)
+	end
+end
+
 local function argCheck(expected, ...)
 	if select('#', ...) > #expected then
 		return false
@@ -322,12 +399,17 @@ run(function()
 	sg = setmetatable({
 		Hand = require(lplr.PlayerScripts.Client.Combat.Hand),
 		Sprint = require(lplr.PlayerScripts.Client.Combat.Sprint),
+		Slide = require(lplr.PlayerScripts.Client.Combat.Slide),
 		Feedback = require(lplr.PlayerScripts.Client.Combat.Feedback),
 		Flight = require(lplr.PlayerScripts.Client.Combat.Flight),
+		Input = require(lplr.PlayerScripts.Client.Combat.Input),
+		Hand = require(lplr.PlayerScripts.Client.Combat.Hand),
 		Playback = require(lplr.PlayerScripts.Client.Chest.Playback),
 		Again = require(lplr.PlayerScripts.Client.Match.Again),
 		DeathScreen = require(lplr.PlayerScripts.Client.Match.DeathScreen),
-		Reveal = require(replicatedStorage.Shared.Logic.Reveal)
+		Reveal = require(replicatedStorage.Shared.Logic.Reveal),
+		Projectile = require(replicatedStorage.Shared.Logic.Projectile),
+		Strike = require(replicatedStorage.Shared.Logic.Strike)
 	}, {
 		__index = function(self, index)
 			local controller = lplr.PlayerScripts.Client.Controllers:FindFirstChild(index)
@@ -337,6 +419,37 @@ run(function()
 			end
 		end
 	})
+
+	local kills = sessioninfo:AddItem('Kills')
+	local deaths = sessioninfo:AddItem('Deaths')
+	local games = sessioninfo:AddItem('Games')
+	local wins = sessioninfo:AddItem('Wins')
+	local robux = sessioninfo:AddItem('Robux Donated')
+
+	vape:Clean(task.delay(1, function()
+		games:Increment()
+	end))
+
+	vape:Clean(replicatedStorage.Remotes.MatchKill.OnClientEvent:Connect(function(data)
+		kills:Increment()
+	end))
+
+	vape:Clean(replicatedStorage.Remotes.MatchResult.OnClientEvent:Connect(function(data)
+		if data.won then
+			wins:Increment()
+			vapeEvents.MatchEnded:Fire(true)
+		else
+			deaths:Increment()
+		end
+	end))
+
+	vape:Clean(replicatedStorage.Remotes.RevengeStrike.OnClientEvent:Connect(function(data)
+		robux:Increment(9)
+
+		if data.killer == lplr.UserId then
+			vapeEvents.Lightning:Fire(playersService:GetPlayerByUserId(data.by))
+		end
+	end))
 
 	vape:Clean(task.spawn(function()
 		repeat
@@ -362,6 +475,7 @@ run(function()
 		until false
 	end))
 
+	vape:Clean(entitylib.Events.LocalAdded:Connect(updateVelocity))
 	vape:Clean(function()
 		table.clear(clickQueue)
 
@@ -397,6 +511,6 @@ run(function()
 	end
 end)
 
-for _, v in {'AutoClicker', 'TriggerBot', 'HitBoxes', 'Killaura', 'AutoRejoin', 'Disabler', 'MurderMystery', 'Parkour', 'Wallhop'} do
+for _, v in {'AutoClicker', 'Reach', 'TriggerBot', 'HitBoxes', 'Killaura', 'AutoRejoin', 'Disabler', 'MurderMystery', 'Parkour', 'Wallhop', 'AutoRejoin', 'ServerHop', 'Rejoin'} do
 	vape:Remove(v)
 end
