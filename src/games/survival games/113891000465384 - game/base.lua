@@ -397,6 +397,7 @@ run(function()
 	end
 
 	sg = setmetatable({
+		OpeningController = require(replicatedStorage.Client.Controllers.OpeningController),
 		Hand = require(lplr.PlayerScripts.Client.Combat.Hand),
 		Sprint = require(lplr.PlayerScripts.Client.Combat.Sprint),
 		Slide = require(lplr.PlayerScripts.Client.Combat.Slide),
@@ -409,7 +410,8 @@ run(function()
 		DeathScreen = require(lplr.PlayerScripts.Client.Match.DeathScreen),
 		Reveal = require(replicatedStorage.Shared.Logic.Reveal),
 		Projectile = require(replicatedStorage.Shared.Logic.Projectile),
-		Strike = require(replicatedStorage.Shared.Logic.Strike)
+		Strike = require(replicatedStorage.Shared.Logic.Strike),
+		Items = require(replicatedStorage.Shared.Config.Items)
 	}, {
 		__index = function(self, index)
 			local controller = lplr.PlayerScripts.Client.Controllers:FindFirstChild(index)

@@ -47,7 +47,6 @@ BulletTracers = vape.Legit:CreateModule({
 					obj.Color = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
 					obj.Transparency = 1 - Color.Opacity
 					obj.Parent = workspace
-
 					if Fade.Enabled then
 						local tween = tweenService:Create(obj, TweenInfo.new(Lifetime.Value), {
 							Transparency = 1
