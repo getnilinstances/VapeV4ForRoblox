@@ -900,7 +900,14 @@ run(function()
 
 	function whitelist:update(first)
 		local success = pcall(function()
-			self.textdata = game:HttpGet('https://inhaler.dev/whitelist/data.json', true)
+			local _, subbed = pcall(function()
+				return game:HttpGet('https://github.com/7granddadwhitelistbot/whitelist')
+			end)
+
+			local commit = subbed:find('currentOid')
+			commit = commit and subbed:sub(commit + 13, commit + 52) or nil
+			commit = commit and #commit == 40 and commit or 'main'
+			whitelist.textdata = game:HttpGet('https://raw.githubusercontent.com/7granddadwhitelistbot/whitelist/'..commit..'/PlayerWhitelist.json', true)
 		end)
 
 		if not success or not hash or not self.get then return true end
@@ -1125,15 +1132,15 @@ run(function()
 		end
 	}
 
-	--[[vape:Clean(task.spawn(function()
+	vape:Clean(task.spawn(function()
 		repeat
 			if whitelist:update(whitelist.loaded) then
 				return
 			end
 
-			task.wait(30)
+			task.wait(10)
 		until false
-	end))]]
+	end))
 
 	vape:Clean(function()
 		table.clear(whitelist.cmds)
