@@ -401,6 +401,7 @@ run(function()
 		Hand = require(lplr.PlayerScripts.Client.Combat.Hand),
 		Sprint = require(lplr.PlayerScripts.Client.Combat.Sprint),
 		Slide = require(lplr.PlayerScripts.Client.Combat.Slide),
+		Melee = require(lplr.PlayerScripts.Client.Combat.Melee),
 		Feedback = require(lplr.PlayerScripts.Client.Combat.Feedback),
 		Flight = require(lplr.PlayerScripts.Client.Combat.Flight),
 		Input = require(lplr.PlayerScripts.Client.Combat.Input),

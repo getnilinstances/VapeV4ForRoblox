@@ -4,8 +4,14 @@ AutoCrate = vape.Categories.Inventory:CreateModule({
 	Name = 'AutoCrate',
 	Function = function(callback)
 		if callback then
-			local opening = debug.getupvalue(sg.OpeningController.start, 1)
-			local nextCrate = debug.getupvalue(sg.OpeningController.start, 4)
+			local opening, nextCrate = {skip = function() end}, function() end
+			for _, upval in debug.getupvalues(sg.OpeningController.start) do
+				if type(upval) == 'table' and rawget(upval, 'skip') then
+					opening = upval
+				elseif type(upval) == 'function' and debug.info(upval, 'n') == 'openNext' then
+					nextCrate = upval
+				end
+			end
 
 			repeat
 				nextCrate()

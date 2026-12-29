@@ -23,7 +23,7 @@ local function Hook(...)
 					local pos = part:GetClosestPointOnSurface(res[1])
 					local mag = (pos - res[1]).Magnitude
 
-					if name == 'meet' and part.Name == 'Head' and debug.getstack(3, 1).reach > cmag then
+					if name == 'meet' and part.Name == 'Head' and debug.getstack(3, 1).reach > mag then
 						closest, cmag = pos, mag
 						break
 					end
