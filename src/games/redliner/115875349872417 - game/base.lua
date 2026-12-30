@@ -567,9 +567,7 @@ run(function()
 	local wins = sessioninfo:AddItem('Wins')
 
 	if game.PlaceId == 126691165749976 then
-		task.delay(1, function()
-			games:Increment()
-		end)
+		games:Increment()
 	end
 
 	if redline.ActionEventPacket then

@@ -88,7 +88,7 @@ local function clickButton(obj)
 						table.remove(clickQueue, i)
 
 						if canClickButton(button) then
-							local cPos = (button.AbsolutePosition + button.AbsoluteSize / 2) + guiService:GetGuiInset()
+							local cPos = button.RawRect2D.Min + Vector2.new(button.RawRect2D.Width, button.RawRect2D.Height) / 2
 
 							if inputService.TouchEnabled then
 								vim:SendTouchEvent(0, 0, cPos.X, cPos.Y)
@@ -431,10 +431,7 @@ run(function()
 	local games = sessioninfo:AddItem('Games')
 	local wins = sessioninfo:AddItem('Wins')
 	local robux = sessioninfo:AddItem('Robux Donated')
-
-	vape:Clean(task.delay(1, function()
-		games:Increment()
-	end))
+	games:Increment()
 
 	vape:Clean(replicatedStorage.Remotes.MatchKill.OnClientEvent:Connect(function(data)
 		kills:Increment()

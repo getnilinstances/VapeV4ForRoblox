@@ -27,9 +27,13 @@ SessionInfo = vape:CreateOverlay({
 			end))
 
 			if shared.vapesessioninfo then
-				for i, v in httpService:JSONDecode(shared.vapesessioninfo) do
-					if vape.Libraries.sessioninfo.Objects[i] and v.Saved then
-						vape.Libraries.sessioninfo.Objects[i].Value = v.Value
+				for name, data in httpService:JSONDecode(shared.vapesessioninfo) do
+					if vape.Libraries.sessioninfo.Objects[name] and data.Saved then
+						if vape.Libraries.sessioninfo.Pre[name] then
+							vape.Libraries.sessioninfo.Objects[name].Value += data.Value
+						else
+							vape.Libraries.sessioninfo.Objects[name].Value = data.Value
+						end
 					end
 				end
 			end
@@ -41,8 +45,8 @@ SessionInfo = vape:CreateOverlay({
 						stuff[1] = TitleOffset.Enabled and '<b>Session Info</b>\n<font size="4"> </font>' or '<b>Session Info</b>'
 					end
 
-					for i, v in vape.Libraries.sessioninfo.Objects do
-						stuff[v.Index] = not table.find(Hide.ListEnabled, i) and i..': '..v.Function(v.Value) or false
+					for name, data in vape.Libraries.sessioninfo.Objects do
+						stuff[data.Index] = not table.find(Hide.ListEnabled, name) and name..': '..data.Function(data.Value) or false
 					end
 
 					if #Hide.ListEnabled > 0 then
@@ -177,6 +181,7 @@ infostroke.Color = Color3.fromHSV(0.44, 1, 1)
 infostroke.Parent = infoholder
 addBlur(infoholder)
 vape.Libraries.sessioninfo = {
+	Pre = {},
 	Objects = {},
 	AddItem = function(self, name, startvalue, func, saved)
 		func, saved = func or function(val) return val end, saved == nil or saved
@@ -184,6 +189,7 @@ vape.Libraries.sessioninfo = {
 		return {
 			Increment = function(_, val)
 				self.Objects[name].Value += (val or 1)
+				self.Pre[name] = true
 			end,
 			Get = function()
 				return self.Objects[name].Value

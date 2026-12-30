@@ -1094,15 +1094,12 @@ run(function()
 	local beds = sessioninfo:AddItem('Beds')
 	local wins = sessioninfo:AddItem('Wins')
 	local games = sessioninfo:AddItem('Games')
+	games:Increment()
 
 	local mapname = 'Unknown'
 	sessioninfo:AddItem('Map', 0, function()
 		return mapname
 	end, false)
-
-	task.delay(1, function()
-		games:Increment()
-	end)
 
 	task.spawn(function()
 		pcall(function()

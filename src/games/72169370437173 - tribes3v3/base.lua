@@ -87,7 +87,7 @@ local function clickButton(obj)
 						table.remove(clickQueue, i)
 
 						if canClickButton(button) then
-							local cPos = (button.AbsolutePosition + button.AbsoluteSize / 2) + guiService:GetGuiInset()
+							local cPos = button.RawRect2D.Min + Vector2.new(button.RawRect2D.Width, button.RawRect2D.Height) / 2
 
 							if inputService.TouchEnabled then
 								vim:SendTouchEvent(0, 0, cPos.X, cPos.Y)

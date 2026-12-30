@@ -52,8 +52,8 @@ SilentAura = vape.Categories.Combat:CreateModule({
 									gui = gui and gui.Enabled and gui:FindFirstChild('Attack', true) or nil
 
 									if gui and gui:IsA('TextButton') and gui.Visible then
-										local cPos = gui.AbsolutePosition + guiService:GetGuiInset()
-										vim:SendTouchEvent(0, 0, cPos.X, cPos.Y)
+										local cPos = gui.RawRect2D.Min + Vector2.new(gui.RawRect2D.Width, gui.RawRect2D.Height) / 2
+										vim:SendTouchEvent(2, 0, cPos.X, cPos.Y)
 									else
 										vim:SendMouseButtonEvent(gameCamera.ViewportSize.X / 2, gameCamera.ViewportSize.Y / 2, 0, true, nil, 0)
 									end
@@ -82,8 +82,8 @@ SilentAura = vape.Categories.Combat:CreateModule({
 								gui = gui and gui.Enabled and gui:FindFirstChild('Attack', true) or nil
 
 								if gui and gui:IsA('TextButton') and gui.Visible then
-									local cPos = gui.AbsolutePosition + guiService:GetGuiInset()
-									vim:SendTouchEvent(0, 2, cPos.X, cPos.Y)
+									local cPos = gui.RawRect2D.Min + Vector2.new(gui.RawRect2D.Width, gui.RawRect2D.Height) / 2
+									vim:SendTouchEvent(2, 2, cPos.X, cPos.Y)
 								else
 									vim:SendMouseButtonEvent(gameCamera.ViewportSize.X / 2, gameCamera.ViewportSize.Y / 2, 0, false, nil, 0)
 								end

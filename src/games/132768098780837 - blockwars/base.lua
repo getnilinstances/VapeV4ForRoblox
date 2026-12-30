@@ -152,11 +152,11 @@ run(function()
 	local wins = sessioninfo:AddItem('Wins')
 	local games = sessioninfo:AddItem('Games')
 
-	task.delay(1, function()
+	vape:Clean(task.delay(1, function()
 		if workspace:GetAttribute('ServerType') ~= 'Lobby' then
 			games:Increment()
 		end
-	end)
+	end))
 
 	vape:Clean(lplr:GetAttributeChangedSignal('RoundKills'):Connect(function()
 		if lplr:GetAttribute('RoundKills') > 0 then

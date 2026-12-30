@@ -322,10 +322,7 @@ run(function()
 	local eggs = sessioninfo:AddItem('Eggs')
 	local wins = sessioninfo:AddItem('Wins')
 	local games = sessioninfo:AddItem('Games')
-
-	task.delay(1, function()
-		games:Increment()
-	end)
+	games:Increment()
 
 	local function updateStore(newStore, oldStore)
 		if newStore.GameCurrency ~= oldStore.GameCurrency then
