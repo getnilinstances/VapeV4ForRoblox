@@ -2,17 +2,17 @@ local SilentAura
 local Targets
 local AutoSwing
 local pressed = false
-local old
 
 local function Hook(...)
-	local name = debug.info(3, 'n')
+	local name = debug.info(4, 'n')
 	if name == 'meet' or name == 'try' then
-		local res = table.pack(old(...))
+		local res = table.pack(oldaim(...))
 		local entity = entitylib.EntityPosition({
-			Part = 'RootPart',
+			Part = 'Head',
 			Range = ...,
 			Players = Targets.Players.Enabled,
 			NPCs = Targets.NPCs.Enabled,
+			Wallcheck = Targets.Walls.Enabled and sg.Hand.exclusions() or nil,
 			Origin = res[1]
 		})
 
@@ -23,7 +23,7 @@ local function Hook(...)
 					local pos = part:GetClosestPointOnSurface(res[1])
 					local mag = (pos - res[1]).Magnitude
 
-					if name == 'meet' and part.Name == 'Head' and debug.getstack(3, 1).reach > mag then
+					if name == 'meet' and part.Name == 'Head' and debug.getstack(4, 1).reach > mag then
 						closest, cmag = pos, mag
 						break
 					end
@@ -40,8 +40,6 @@ local function Hook(...)
 
 		return unpack(res, 1, res.n)
 	end
-
-	return old(...)
 end
 
 local function DownHook(...)
@@ -52,9 +50,7 @@ SilentAura = vape.Categories.Combat:CreateModule({
 	Name = 'SilentAura',
 	Function = function(callback)
 		if callback then
-			old = hookfunction(sg.CameraController.aim, function(...)
-				return Hook(...)
-			end)
+			AimHook:Add('SilentAura', Hook, 1)
 
 			if AutoSwing.Enabled then
 				repeat
@@ -63,10 +59,11 @@ SilentAura = vape.Categories.Combat:CreateModule({
 						local origin = sg.CameraController.eye().Position
 						local profiled = sg.Strike.profile(state.item) or {reach = 14}
 						local entity = entitylib.EntityPosition({
-							Part = 'RootPart',
+							Part = 'Head',
 							Range = profiled.reach + 4,
 							Players = Targets.Players.Enabled,
 							NPCs = Targets.NPCs.Enabled,
+							Wallcheck = Targets.Walls.Enabled and sg.Hand.exclusions() or nil,
 							Origin = origin
 						})
 
@@ -102,10 +99,7 @@ SilentAura = vape.Categories.Combat:CreateModule({
 				until not SilentAura.Enabled
 			end
 		else
-			if old then
-				restorefunction(sg.CameraController.aim)
-				old = nil
-			end
+			AimHook:Remove('SilentAura')
 
 			if olddown then
 				restorefunction(sg.Input.down)

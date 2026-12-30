@@ -34,9 +34,12 @@ local sessioninfo = vape.Libraries.sessioninfo
 local getfontbounds = vape.Libraries.getfontbounds
 
 local sg = {}
+local AimHook = {Hooks = {}}
 local VelocityTracker = {Entries = setmetatable({}, {__mode = 'k'})}
 local clickQueue = {}
 local clickThread = nil
+local didEnd = false
+local oldaim
 
 local function canClickButton(target)
 	if (not target.Visible) and (not guiService.MenuIsOpen) then
@@ -438,6 +441,11 @@ run(function()
 	end))
 
 	vape:Clean(replicatedStorage.Remotes.MatchResult.OnClientEvent:Connect(function(data)
+		if didEnd then
+			return
+		end
+
+		didEnd = true
 		if data.won then
 			wins:Increment()
 			vapeEvents.MatchEnded:Fire(true)
@@ -511,6 +519,51 @@ run(function()
 		end
 
 		return root.AssemblyLinearVelocity
+	end
+end)
+
+run(function()
+	local function Hook(...)
+		for _, v in AimHook.Hooks do
+			local res = table.pack(v[2](...))
+			if res.n > 0 then
+				return unpack(res, 1, res.n)
+			end
+		end
+
+		return oldaim(...)
+	end
+
+	function AimHook:Add(key, val, priority)
+		table.insert(self.Hooks, {key, val, priority or 0})
+		table.sort(self.Hooks, function(a, b)
+			return a[3] < b[3]
+		end)
+
+		if not oldaim then
+			oldaim = hookfunction(sg.CameraController.aim, function(...)
+				return Hook(...)
+			end)
+		end
+	end
+
+	function AimHook:Remove(key)
+		for i, v in self.Hooks do
+			if v[1] == key then
+				table.remove(self.Hooks, i)
+				break
+			end
+		end
+
+		if oldaim and not next(self.Hooks) then
+			if restorefunction then
+				restorefunction(sg.CameraController.aim)
+			else
+				hookfunction(sg.CameraController.aim, oldaim)
+			end
+
+			oldaim = nil
+		end
 	end
 end)
 

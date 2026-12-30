@@ -704,6 +704,13 @@ run(function()
 				vape:Clean(task.spawn(function()
 					repeat
 						local new = getcallbackvalue(textChatService, 'OnIncomingMessage')
+						if not new then
+							new = function()
+								local a = textChatService
+							end
+
+							textChatService.OnIncomingMessage = new
+						end
 
 						if old ~= new then
 							if old then

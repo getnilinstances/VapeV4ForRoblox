@@ -36,5 +36,5 @@ Criticals = vape.Categories.Blatant:CreateModule({
 			end
 		end
 	end,
-	Tooltip = 'Ignore body parts infront of head on melee raycasts.'
+	Tooltip = 'Force headshots on all prediction based weapons.'
 })
